@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Happy Anniversary Sayang 💍</title>
+
+<style>
+body{
+  margin:0;
+  font-family:"Times New Roman", Times, serif;
+  background:black;
+  color:white;
+  overflow:hidden;
+}
+
+/* PAGE */
+.page{
+  display:none;
+  width:100vw;
+  height:100vh;
+  justify-content:center;
+  align-items:center;
+}
+.active{display:flex}
+
+/* CARD */
+.card{
+  background:rgba(255,255,255,0.08);
+  padding:28px;
+  border-radius:22px;
+  width:85%;
+  max-width:420px;
+  text-align:center;
+  backdrop-filter:blur(14px);
+}
+
+/* SLIDE */
+.slide-img{
+  width:100vw;
+  height:100vh;
+  object-fit:contain;
+}
+
+/* TEKS FOTO */
+.overlay{
+  position:absolute;
+  bottom:90px;
+  left:50%;
+  transform:translateX(-50%);
+  width:90%;
+  font-size:26px;
+  padding:16px;
+  background:rgba(0,0,0,0.45);
+  border-radius:18px;
+  text-shadow:0 0 10px rgba(255,180,220,0.8);
+}
+
+/* FADE */
+.fade{animation:fade 1.5s ease}
+@keyframes fade{
+  from{opacity:0;transform:translateY(15px)}
+  to{opacity:1}
+}
+
+/* PANAH */
+.arrow{
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  width:38px;height:38px;
+  border-radius:50%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:18px;
+  background:rgba(255,255,255,0.18);
+  backdrop-filter:blur(6px);
+  animation:glow 3s infinite;
+  cursor:pointer;
+}
+.arrow.left{left:12px}
+.arrow.right{right:12px}
+
+@keyframes glow{
+  0%,100%{box-shadow:0 0 6px rgba(255,180,220,0.3)}
+  50%{box-shadow:0 0 16px rgba(255,180,220,0.7)}
+}
+
+/* COUNT */
+.count-up{
+  animation:countUp 1.2s ease;
+}
+@keyframes countUp{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1}
+}
+
+/* BUTTON */
+.btn-cinta{
+  padding:12px 22px;
+  border:none;
+  border-radius:30px;
+  font-size:18px;
+  color:white;
+  background:rgba(255,255,255,0.2);
+  backdrop-filter:blur(8px);
+  cursor:pointer;
+  animation:glow 3s infinite;
+}
+.btn-cinta:active{transform:scale(0.95)}
+
+/* LOVE */
+.love{
+  position:fixed;
+  top:-20px;
+  animation:fall linear infinite;
+}
+@keyframes fall{to{transform:translateY(110vh)}}
+</style>
+</head>
+
+<body>
+
+<audio id="musik" src="musik.mp3" loop></audio>
+
+<!-- PAGE 1 -->
+<div id="page1" class="page active">
+  <div class="card">
+    <h2>💍 Happy Anniversary ❤️</h2>
+    <input id="pw" placeholder="23-12-2019">
+    <br><br>
+    <button onclick="cek()">Masuk</button>
+  </div>
+</div>
+
+<!-- PAGE 2 -->
+<div id="page2" class="page">
+  <div class="card fade">
+    <h2>Untuk Kamu ❤️</h2>
+    <button onclick="mulai()">Mulai</button>
+  </div>
+</div>
+
+<!-- PAGE 3 SLIDE -->
+<div id="page3" class="page" style="position:relative">
+  <img id="foto" class="slide-img">
+  <div id="teks" class="overlay fade"></div>
+  <div class="arrow left" onclick="prev()">❮</div>
+  <div class="arrow right" onclick="next()">❯</div>
+</div>
+
+<!-- PAGE 4 HITUNG -->
+<div id="page4" class="page">
+  <div class="card fade">
+    <p id="hari"></p>
+    <button onclick="pindah(5)">Lanjut</button>
+  </div>
+</div>
+
+<!-- PAGE 5 PENUTUP -->
+<div id="page5" class="page">
+  <div id="areaScreenshot" class="card">
+    <p class="fade">
+      “Aku memilihmu,<br>
+      hari demi hari,<br>
+      dan aku ingin menambah<br>
+      ribuan hari lagi bersamamu.” 💍
+    </p>
+
+    <div id="hariPenutup"></div>
+    <div id="timerCinta"></div>
+
+    <div id="tombolJanji" style="margin-top:25px">
+      <button class="btn-cinta" onclick="akuMau()">💍 Aku Mau</button>
+      <button class="btn-cinta" onclick="akuJanji()">❤️ Aku Janji</button>
+    </div>
+
+    <div id="responCinta" style="display:none;margin-top:20px"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+<script>
+const fotoList=[
+  "foto1.jpg","foto2.jpg","foto3.jpg","foto4.jpg","foto5.jpg",
+  "foto6.jpg","foto7.jpg","foto8.jpg","foto9.jpg","foto10.jpg"
+]
+
+const teksList=[
+  "Awal cerita kita ❤️",
+  "Hari pertama yang tak terlupa 💕",
+  "Tertawa bersama 🤍",
+  "Menangis bersama 🥺",
+  "Belajar saling memahami 💞",
+  "Kamu rumahku 🏡",
+  "Pegang tanganku 💖",
+  "Tetap bersamaku 💍",
+  "Hari ini & esok ❤️",
+  "Selamanya aku memilihmu 💑"
+]
+
+let slide=0, auto=true
+let mulaiTanggal=new Date("2019-12-23T00:00:00")
+
+const fotoEl=document.getElementById("foto")
+const teksEl=document.getElementById("teks")
+
+function pindah(n){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"))
+  document.getElementById("page"+n).classList.add("active")
+}
+
+function cek(){
+  if(pw.value==="23-12-2019"){
+    musik.play()
+    pindah(2)
+  }
+}
+
+function mulai(){
+  pindah(3)
+  tampil()
+}
+
+function tampil(){
+  fotoEl.src=fotoList[slide]
+  teksEl.innerHTML=teksList[slide]
+}
+
+function next(){
+  auto=false
+  slide++
+  if(slide>=fotoList.length){
+    pindah(4)
+    startTimer()
+  }else tampil()
+}
+
+function prev(){
+  auto=false
+  slide=Math.max(0,slide-1)
+  tampil()
+}
+
+setInterval(()=>{
+  if(page3.classList.contains("active") && auto) next()
+},5000)
+
+function startTimer(){
+  setInterval(updateTime,1000)
+}
+
+function updateTime(){
+  let now=new Date()
+  let diff=now-mulaiTanggal
+  let h=Math.floor(diff/86400000)
+  let j=Math.floor(diff/3600000)%24
+  let m=Math.floor(diff/60000)%60
+  let d=Math.floor(diff/1000)%60
+
+  hari.innerHTML=`Kita bersama <b>${h}</b> hari ❤️`
+  hariPenutup.innerHTML=`Hari ke-${h} aku memilihmu 🤍`
+  timerCinta.innerHTML=`${j} jam · ${m} menit · ${d} detik ⏳`
+}
+
+function akuMau(){janji("Terima kasih sudah memilihku 💍")}
+function akuJanji(){janji("Aku berjanji akan menjagamu ❤️")}
+
+function janji(teks){
+  tombolJanji.style.display="none"
+  responCinta.innerHTML=teks
+  responCinta.style.display="block"
+  setTimeout(screenshot,1200)
+}
+
+function screenshot(){
+  html2canvas(areaScreenshot,{scale:2}).then(c=>{
+    let a=document.createElement("a")
+    a.href=c.toDataURL()
+    a.download="Janji_Cinta.png"
+    a.click()
+  })
+}
+
+/* LOVE */
+setInterval(()=>{
+  let l=document.createElement("div")
+  l.className="love"
+  l.innerHTML="❤️"
+  l.style.left=Math.random()*100+"vw"
+  l.style.animationDuration=(3+Math.random()*3)+"s"
+  document.body.appendChild(l)
+  setTimeout(()=>l.remove(),6000)
+},400)
+</script>
+
+</body>
+</html>
